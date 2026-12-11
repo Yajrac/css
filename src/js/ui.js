@@ -159,7 +159,6 @@ function renderStats(stats) {
   const pctColor = (p) => (p >= PASSING_PERCENT ? 'text-emerald-400' : 'text-amber-400');
   return `
     <div>
-      <h2 class="mb-3 ${label} text-cyan-400/80">// Your Stats</h2>
       <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         ${statTile(stats.taken, 'Quizzes taken', 'text-cyan-300')}
         ${statTile(hasData ? `${stats.average}%` : '--', 'Average score', hasData ? pctColor(stats.average) : 'text-slate-600')}

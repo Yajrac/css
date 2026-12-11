@@ -21,13 +21,63 @@
 
 /* ---------- Theme: Computer Systems Servicing ---------- */
 
-/* Dark background with a faint circuit-board grid */
+/*
+  Light theme: follows the phone/computer setting (prefers-color-scheme).
+  The whole UI is written with the dark palette. In light mode we remap the
+  color variables Tailwind uses: dark slates become light, light slates become
+  dark, and the neon accents become deeper shades so they stay readable on white.
+*/
+@media (prefers-color-scheme: light) {
+  :root {
+    /* Backgrounds, panels and borders */
+    --color-slate-950: oklch(98.4% 0.003 247.858); /* page background (slate-50) */
+    --color-slate-900: oklch(100% 0 0);            /* panels (white) */
+    --color-slate-800: oklch(92.9% 0.013 255.508); /* borders (slate-200) */
+    --color-slate-700: oklch(86.9% 0.022 252.894); /* slate-300 */
+    --color-slate-600: oklch(70.4% 0.04 256.788);  /* slate-400 */
+    /* Text */
+    --color-slate-400: oklch(44.6% 0.043 257.281); /* slate-600 */
+    --color-slate-300: oklch(37.2% 0.044 257.287); /* slate-700 */
+    --color-slate-200: oklch(27.9% 0.041 260.031); /* slate-800 */
+    --color-slate-100: oklch(20.8% 0.042 265.755); /* slate-900 */
+
+    /* Accents: deeper shades on a light background */
+    --color-cyan-50: oklch(30.2% 0.056 229.695);     /* cyan-950 */
+    --color-cyan-300: oklch(45% 0.085 224.283);      /* cyan-800 */
+    --color-cyan-400: oklch(52% 0.105 223.128);      /* cyan-700 */
+    --color-emerald-50: oklch(26.2% 0.051 172.552);  /* emerald-950 */
+    --color-emerald-300: oklch(43.2% 0.095 166.913); /* emerald-800 */
+    --color-emerald-400: oklch(50.8% 0.118 165.612); /* emerald-700 */
+    --color-rose-50: oklch(27.1% 0.105 12.094);      /* rose-950 */
+    --color-rose-200: oklch(41% 0.159 10.272);       /* rose-900 */
+    --color-rose-300: oklch(45.5% 0.188 13.697);     /* rose-800 */
+    --color-rose-400: oklch(51.4% 0.222 16.935);     /* rose-700 */
+    --color-amber-300: oklch(47.3% 0.137 46.201);    /* amber-800 */
+    --color-amber-400: oklch(55.5% 0.163 48.998);    /* amber-700 */
+    --color-sky-300: oklch(44.3% 0.11 240.79);       /* sky-800 */
+    --color-sky-400: oklch(50% 0.134 242.749);       /* sky-700 */
+    --color-violet-300: oklch(49.1% 0.27 292.581);   /* violet-700 */
+    --color-violet-400: oklch(54.1% 0.281 293.009);  /* violet-600 */
+  }
+
+  /* Darker overlay behind the modal so it still stands out */
+  .modal-backdrop {
+    background-color: rgb(15 23 42 / 0.45);
+  }
+
+  /* Softer glows on a light background */
+  .text-glow {
+    text-shadow: none;
+  }
+}
+
+/* Background with a faint circuit-board grid */
 .bg-circuit {
-  background-color: #020617; /* slate-950 */
+  background-color: var(--color-slate-950);
   background-image:
-    linear-gradient(rgb(148 163 184 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(148 163 184 / 0.05) 1px, transparent 1px),
-    radial-gradient(circle, rgb(34 211 238 / 0.18) 1.5px, transparent 2px);
+    linear-gradient(color-mix(in oklab, var(--color-slate-400) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-slate-400) 8%, transparent) 1px, transparent 1px),
+    radial-gradient(circle, color-mix(in oklab, var(--color-cyan-400) 22%, transparent) 1.5px, transparent 2px);
   background-size: 32px 32px, 32px 32px, 96px 96px;
   background-position: -1px -1px, -1px -1px, -2px -2px;
   background-attachment: fixed;
@@ -46,16 +96,38 @@
   width: 4px;
   height: 18px;
   transform: translateY(-50%);
-  background: repeating-linear-gradient(to bottom, rgb(34 211 238 / 0.7) 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-cyan-400) 70%, transparent) 0 2px,
+    transparent 2px 5px
+  );
 }
 
 .chip-logo::before { left: -5px; }
 .chip-logo::after  { right: -5px; }
 
 /* Neon glows */
-.glow-cyan  { box-shadow: 0 0 0 1px rgb(34 211 238 / 0.25), 0 0 24px -6px rgb(34 211 238 / 0.7); }
-.glow-green { box-shadow: 0 0 0 1px rgb(52 211 153 / 0.25), 0 0 24px -6px rgb(52 211 153 / 0.7); }
-.glow-red   { box-shadow: 0 0 0 1px rgb(251 113 133 / 0.25), 0 0 24px -6px rgb(251 113 133 / 0.7); }
+.glow-cyan  { --glow: var(--color-cyan-400); }
+.glow-green { --glow: var(--color-emerald-400); }
+.glow-red   { --glow: var(--color-rose-400); }
+
+.glow-cyan,
+.glow-green,
+.glow-red {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--glow) 25%, transparent),
+    0 0 24px -6px color-mix(in oklab, var(--glow) 70%, transparent);
+}
+
+@media (prefers-color-scheme: light) {
+  .glow-cyan,
+  .glow-green,
+  .glow-red {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--glow) 20%, transparent),
+      0 4px 14px -6px color-mix(in oklab, var(--glow) 45%, transparent);
+  }
+}
 .text-glow  { text-shadow: 0 0 28px currentColor; }
 
 /* Blinking terminal cursor */
