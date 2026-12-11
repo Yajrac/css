@@ -1,0 +1,14 @@
+{
+  "name": "css-quiz-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TESDA Computer Systems Servicing NC II quiz game",
+  "scripts": {
+    "dev": "tailwindcss -i ./src/css/input.css -o ./dist/output.css --watch",
+    "build": "tailwindcss -i ./src/css/input.css -o ./dist/output.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS NC II Quiz</title>
+  <link rel="stylesheet" href="dist/output.css">
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+      <button type="button" data-action="home" class="flex items-center gap-2 font-bold text-slate-900">
+        <span class="grid size-9 place-items-center rounded-lg bg-indigo-600 text-xs text-white">CSS</span>
+        <span class="text-base sm:text-lg">NC II Quiz</span>
+      </button>
+      <nav class="flex gap-1 sm:gap-2">
+        <button type="button" data-action="home" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">Home</button>
+        <button type="button" data-action="history" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">History</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10"></main>
+
+  <!-- Kapag binuksan nang direkta (file://), hindi gagana ang modules at JSON -->
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('app').innerHTML =
+        '<div class="mx-auto max-w-xl rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 sm:p-8">' +
+        '<p class="text-lg font-semibold text-rose-600">Hindi mabubuksan nang direkta ang file</p>' +
+        '<p class="mt-2 text-slate-600">Buksan ito gamit ang <b>Live Server</b> sa VS Code ' +
+        '(right-click ang index.html, tapos piliin ang "Open with Live Server"), o i-deploy sa Vercel.</p></div>';
+    }
+  </script>
+  <script type="module" src="src/js/main.js"></script>
+</body>
+</html>
