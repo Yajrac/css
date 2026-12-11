@@ -1,4 +1,4 @@
-// Entry point: nag-uugnay ng data, game logic, storage at UI.
+// Entry point: connects data, game logic, storage and UI.
 import { loadSets } from './data.js';
 import * as Quiz from './quiz.js';
 import * as Storage from './storage.js';
@@ -8,8 +8,8 @@ const app = document.getElementById('app');
 
 const state = {
   sets: [],
-  quiz: null,       // kasalukuyang quiz (null kung wala)
-  lastConfig: null, // para sa "Ulitin": { type: 'set', id } o { type: 'challenge', count }
+  quiz: null,       // current quiz (null if none)
+  lastConfig: null, // for "Retry": { type: 'set', id } or { type: 'challenge', count }
 };
 
 function quizInProgress() {
@@ -62,12 +62,20 @@ function finishQuiz() {
   UI.renderResults(app, result, isNewBest);
 }
 
-function answer(index) {
+// Select only (not answered yet). No animation or scroll so the screen stays still.
+function select(index) {
   const quiz = state.quiz;
   if (!quiz || Quiz.isFinished(quiz) || Quiz.hasAnswered(quiz)) return;
   if (index < 0 || index >= Quiz.currentQuestion(quiz).choices.length) return;
-  Quiz.answer(quiz, index);
-  UI.renderQuiz(app, quiz);
+  Quiz.select(quiz, index);
+  UI.renderQuiz(app, quiz, { quiet: true });
+}
+
+function submit() {
+  const quiz = state.quiz;
+  if (!quiz || Quiz.isFinished(quiz) || Quiz.hasAnswered(quiz) || quiz.pending === null) return;
+  Quiz.submit(quiz);
+  UI.renderQuiz(app, quiz, { quiet: true });
 }
 
 function next() {
@@ -87,7 +95,8 @@ const actions = {
   'start-set': (el) => startQuiz({ type: 'set', id: el.dataset.set }),
   'start-challenge': (el) =>
     startQuiz({ type: 'challenge', count: el.dataset.count === 'all' ? null : Number(el.dataset.count) }),
-  answer: (el) => answer(Number(el.dataset.index)),
+  select: (el) => select(Number(el.dataset.index)),
+  submit,
   next,
   retry: () => state.lastConfig && startQuiz(state.lastConfig),
   'clear-history': async () => {
@@ -110,18 +119,20 @@ document.addEventListener('click', (e) => {
   actions[el.dataset.action]?.(el);
 });
 
-// Keyboard: 1–4 o A–D para sumagot, Enter para sa Next
+// Keyboard: 1–4 or A–D to select, Enter to submit, then Enter again for Next
 document.addEventListener('keydown', (e) => {
-  if (UI.isModalOpen()) return; // huwag sumagot habang bukas ang modal
+  if (UI.isModalOpen()) return; // ignore answer keys while the modal is open
   if (!state.quiz || Quiz.isFinished(state.quiz) || e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase();
   const map = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 };
+  const answered = Quiz.hasAnswered(state.quiz);
 
-  if (key in map && !Quiz.hasAnswered(state.quiz)) {
-    answer(map[key]);
-  } else if (key === 'enter' && Quiz.hasAnswered(state.quiz)) {
+  if (key in map && !answered) {
+    select(map[key]);
+  } else if (key === 'enter') {
     e.preventDefault();
-    next();
+    if (answered) next();
+    else submit();
   }
 });
 

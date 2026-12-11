@@ -1,4 +1,4 @@
-// Game logic: paghahanda ng tanong, pag-shuffle, pagsagot, at scoring.
+// Game logic: preparing questions, shuffling, answering and scoring.
 
 export const PASSING_PERCENT = 75;
 
@@ -11,7 +11,7 @@ export function shuffle(list) {
   return a;
 }
 
-// I-shuffle ang choices ng isang tanong at i-update ang index ng tamang sagot.
+// Shuffle a question's choices and update the index of the correct answer.
 function prepareQuestion(question, source) {
   const order = shuffle(question.choices.map((_, i) => i));
   return {
@@ -30,6 +30,7 @@ function createQuiz(id, title, questions) {
     index: 0,
     score: 0,
     answers: [], // { selected, correct }
+    pending: null, // selected choice that has not been submitted yet
   };
 }
 
@@ -38,11 +39,11 @@ export function buildSetQuiz(set) {
   return createQuiz(set.id, set.title, questions);
 }
 
-// Challenge mode: halo-halo mula sa lahat ng set. count = null para sa lahat.
+// Challenge mode: mixed questions from every set. count = null for all.
 export function buildChallengeQuiz(sets, count) {
   const all = sets.flatMap((s) => s.questions.map((q) => prepareQuestion(q, s.title)));
   const picked = shuffle(all).slice(0, count ?? all.length);
-  const title = count ? `Challenge (${picked.length})` : 'Challenge (Lahat)';
+  const title = count ? `Challenge (${picked.length})` : 'Challenge (All)';
   return createQuiz('challenge', title, picked);
 }
 
@@ -54,15 +55,27 @@ export function hasAnswered(quiz) {
   return quiz.answers.length > quiz.index;
 }
 
-export function answer(quiz, selected) {
+// Select a choice (can still be changed until submitted).
+export function select(quiz, index) {
   if (hasAnswered(quiz)) return;
+  quiz.pending = index;
+}
+
+// Submit the selected choice.
+export function submit(quiz) {
+  if (hasAnswered(quiz) || quiz.pending === null) return;
+  const selected = quiz.pending;
   const correct = selected === currentQuestion(quiz).answer;
   quiz.answers.push({ selected, correct });
   if (correct) quiz.score++;
+  quiz.pending = null;
 }
 
 export function next(quiz) {
-  if (hasAnswered(quiz)) quiz.index++;
+  if (hasAnswered(quiz)) {
+    quiz.index++;
+    quiz.pending = null;
+  }
 }
 
 export function isFinished(quiz) {

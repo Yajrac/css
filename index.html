@@ -1,36 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scheme-dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
   <title>CSS NC II Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="dist/output.css">
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+<body class="bg-circuit min-h-screen text-slate-200 antialiased">
 
-  <header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <header class="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-      <button type="button" data-action="home" class="flex items-center gap-2 font-bold text-slate-900">
-        <span class="grid size-9 place-items-center rounded-lg bg-indigo-600 text-xs text-white">CSS</span>
-        <span class="text-base sm:text-lg">NC II Quiz</span>
+      <button type="button" data-action="home" class="flex items-center gap-2.5 font-mono font-bold text-slate-100">
+        <!-- Microchip logo -->
+        <span class="chip-logo grid size-9 place-items-center rounded-md border border-cyan-400/60 bg-cyan-400/10 text-[10px] font-extrabold tracking-wider text-cyan-300">CSS</span>
+        <span class="text-base sm:text-lg">Quiz</span>
       </button>
       <nav class="flex gap-1 sm:gap-2">
-        <button type="button" data-action="home" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">Home</button>
-        <button type="button" data-action="history" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">History</button>
+        <button type="button" data-action="home" class="rounded-md px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-cyan-400/10 hover:text-cyan-300 sm:text-sm">Home</button>
+        <button type="button" data-action="history" class="rounded-md px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-cyan-400/10 hover:text-cyan-300 sm:text-sm">History</button>
       </nav>
     </div>
   </header>
 
   <main id="app" class="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10"></main>
 
-  <!-- Kapag binuksan nang direkta (file://), hindi gagana ang modules at JSON -->
+  <!-- Opened directly (file://): modules and JSON will not load -->
   <script>
     if (location.protocol === 'file:') {
       document.getElementById('app').innerHTML =
-        '<div class="mx-auto max-w-xl rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 sm:p-8">' +
-        '<p class="text-lg font-semibold text-rose-600">Hindi mabubuksan nang direkta ang file</p>' +
-        '<p class="mt-2 text-slate-600">Buksan ito gamit ang <b>Live Server</b> sa VS Code ' +
-        '(right-click ang index.html, tapos piliin ang "Open with Live Server"), o i-deploy sa Vercel.</p></div>';
+        '<div class="mx-auto max-w-xl rounded-xl border border-rose-400/40 bg-slate-900/80 p-6 text-center sm:p-8">' +
+        '<p class="font-mono text-lg font-bold text-rose-400">ERR: cannot open file directly</p>' +
+        '<p class="mt-2 text-slate-400">Open it with <b class="text-slate-200">Live Server</b> in VS Code ' +
+        '(right-click index.html, then choose "Open with Live Server"), or deploy it to Vercel.</p></div>';
     }
   </script>
   <script type="module" src="src/js/main.js"></script>

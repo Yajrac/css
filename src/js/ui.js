@@ -1,22 +1,25 @@
-// Pag-render ng bawat screen. Puro HTML templates lang dito, walang game logic.
+// Renders every screen. HTML templates only, no game logic.
 import { PASSING_PERCENT } from './quiz.js';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
-// Kulay ng bawat set card (buong class name para makita ng Tailwind)
+// Color of each set's chip (full class names so Tailwind can find them)
 const ACCENTS = {
-  'set-a': 'bg-sky-500',
-  'set-b': 'bg-emerald-500',
-  'set-c': 'bg-amber-500',
-  'set-d': 'bg-rose-500',
-  'set-e': 'bg-violet-500',
+  'set-a': 'border-sky-400/50 bg-sky-400/10 text-sky-300',
+  'set-b': 'border-emerald-400/50 bg-emerald-400/10 text-emerald-300',
+  'set-c': 'border-amber-400/50 bg-amber-400/10 text-amber-300',
+  'set-d': 'border-rose-400/50 bg-rose-400/10 text-rose-300',
+  'set-e': 'border-violet-400/50 bg-violet-400/10 text-violet-300',
 };
 
-const btnPrimary =
-  'inline-flex w-full items-center justify-center rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:w-auto';
-const btnSecondary =
-  'inline-flex w-full items-center justify-center rounded-xl bg-white px-6 py-3 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-300 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:w-auto';
-const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-slate-200';
+/* ---------- Shared styles ---------- */
+
+const panel = 'rounded-xl border border-slate-800 bg-slate-900/80 backdrop-blur-sm';
+const label = 'font-mono text-xs font-semibold uppercase tracking-[0.2em]';
+const btnBase =
+  'inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 font-mono text-sm font-bold uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:w-auto';
+const btnPrimary = `${btnBase} glow-cyan bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300`;
+const btnSecondary = `${btnBase} border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300 focus-visible:ring-cyan-400`;
 
 function esc(text) {
   return String(text)
@@ -30,9 +33,21 @@ function formatDate(iso) {
   return new Date(iso).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function mount(app, html) {
-  app.innerHTML = `<div class="screen">${html}</div>`;
-  window.scrollTo({ top: 0 });
+function pad(n) {
+  return String(n).padStart(2, '0');
+}
+
+// Terminal-style heading: "> Title_"
+function prompt(text) {
+  return `<span class="font-mono text-2xl font-bold text-slate-100 sm:text-3xl">
+    <span class="text-cyan-400">&gt;</span> ${esc(text)}<span class="cursor-blink text-cyan-400">_</span>
+  </span>`;
+}
+
+// quiet: true = no animation and no scroll to top (used when selecting a choice)
+function mount(app, html, { quiet = false } = {}) {
+  app.innerHTML = `<div class="${quiet ? '' : 'screen'}">${html}</div>`;
+  if (!quiet) window.scrollTo({ top: 0 });
 }
 
 /* ---------- Confirmation modal ---------- */
@@ -41,7 +56,7 @@ export function isModalOpen() {
   return document.querySelector('[data-modal-root]') !== null;
 }
 
-// Pamalit sa confirm() ng browser. Nagbabalik ng Promise<boolean>.
+// Replacement for the browser's confirm(). Returns Promise<boolean>.
 export function confirmModal({ title, message, confirmText = 'Yes', cancelText = 'Cancel', danger = false }) {
   return new Promise((resolve) => {
     const root = document.createElement('div');
@@ -52,18 +67,23 @@ export function confirmModal({ title, message, confirmText = 'Yes', cancelText =
     root.className = 'fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center';
 
     const confirmCls = danger
-      ? 'bg-rose-600 hover:bg-rose-700 focus-visible:ring-rose-500'
-      : 'bg-indigo-600 hover:bg-indigo-700 focus-visible:ring-indigo-500';
+      ? 'glow-red bg-rose-400 text-slate-950 hover:bg-rose-300 focus-visible:ring-rose-300'
+      : 'glow-cyan bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300';
+    const iconCls = danger
+      ? 'border-rose-400/50 bg-rose-400/10 text-rose-300'
+      : 'border-amber-400/50 bg-amber-400/10 text-amber-300';
+    const modalBtn =
+      'flex-1 rounded-lg px-4 py-3 font-mono text-sm font-bold uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900';
 
     root.innerHTML = `
-      <div data-modal="cancel" class="modal-backdrop absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
-      <div class="modal-panel relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
-        <div class="mx-auto grid size-12 place-items-center rounded-full text-xl font-bold ${danger ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600'}">!</div>
-        <h2 id="modal-title" class="mt-4 text-lg font-semibold text-slate-900">${esc(title)}</h2>
-        <p class="mt-2 text-slate-600">${esc(message)}</p>
+      <div data-modal="cancel" class="modal-backdrop absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
+      <div class="modal-panel relative w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
+        <div class="mx-auto grid size-12 place-items-center rounded-lg border font-mono text-xl font-bold ${iconCls}">!</div>
+        <h2 id="modal-title" class="mt-4 font-mono text-lg font-bold text-slate-100">${esc(title)}</h2>
+        <p class="mt-2 text-slate-400">${esc(message)}</p>
         <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-          <button type="button" data-modal="cancel" class="flex-1 rounded-xl bg-white px-4 py-3 font-semibold text-slate-700 ring-1 ring-slate-300 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">${esc(cancelText)}</button>
-          <button type="button" data-modal="ok" class="flex-1 rounded-xl px-4 py-3 font-semibold text-white shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${confirmCls}">${esc(confirmText)}</button>
+          <button type="button" data-modal="cancel" class="${modalBtn} border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300 focus-visible:ring-cyan-400">${esc(cancelText)}</button>
+          <button type="button" data-modal="ok" class="${modalBtn} ${confirmCls}">${esc(confirmText)}</button>
         </div>
       </div>`;
 
@@ -82,7 +102,7 @@ export function confirmModal({ title, message, confirmText = 'Yes', cancelText =
         e.preventDefault();
         close(false);
       } else if (e.key === 'Tab') {
-        // Panatilihin ang focus sa loob ng modal
+        // Keep focus inside the modal
         const buttons = [...root.querySelectorAll('button')];
         const i = buttons.indexOf(document.activeElement);
         const nextIndex = e.shiftKey ? (i <= 0 ? buttons.length - 1 : i - 1) : (i + 1) % buttons.length;
@@ -106,40 +126,45 @@ export function confirmModal({ title, message, confirmText = 'Yes', cancelText =
 /* ---------- Loading / Error ---------- */
 
 export function renderLoading(app) {
-  mount(app, `<p class="py-20 text-center text-slate-500">Nilo-load ang mga tanong…</p>`);
+  mount(
+    app,
+    `<p class="py-20 text-center font-mono text-sm text-cyan-300">
+      Loading questions<span class="cursor-blink">_</span>
+    </p>`
+  );
 }
 
 export function renderError(app, message) {
   mount(
     app,
-    `<div class="${card} mx-auto max-w-xl p-6 text-center sm:p-8">
-      <p class="text-lg font-semibold text-rose-600">May problema</p>
-      <p class="mt-2 text-slate-600">${esc(message)}</p>
+    `<div class="mx-auto max-w-xl rounded-xl border border-rose-400/40 bg-slate-900/80 p-6 text-center sm:p-8">
+      <p class="font-mono text-lg font-bold text-rose-400">ERR: something went wrong</p>
+      <p class="mt-2 text-slate-400">${esc(message)}</p>
     </div>`
   );
 }
 
 /* ---------- Home ---------- */
 
-function statTile(value, label, accent = 'text-slate-900') {
+function statTile(value, name, accent = 'text-slate-100') {
   return `
-    <div class="${card} p-4 sm:p-5">
-      <p class="text-2xl font-bold tabular-nums sm:text-3xl ${accent}">${value}</p>
-      <p class="mt-1 text-sm text-slate-500">${label}</p>
+    <div class="${panel} p-4 sm:p-5">
+      <p class="font-mono text-2xl font-bold tabular-nums sm:text-3xl ${accent}">${value}</p>
+      <p class="mt-1 ${label} text-[10px] text-slate-500 sm:text-xs">${name}</p>
     </div>`;
 }
 
 function renderStats(stats) {
   const hasData = stats.taken > 0;
-  const pctColor = (p) => (p >= PASSING_PERCENT ? 'text-emerald-600' : 'text-amber-600');
+  const pctColor = (p) => (p >= PASSING_PERCENT ? 'text-emerald-400' : 'text-amber-400');
   return `
     <div>
-      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500">Your Stats</h2>
+      <h2 class="mb-3 ${label} text-cyan-400/80">// Your Stats</h2>
       <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        ${statTile(stats.taken, 'Quizzes taken')}
-        ${statTile(hasData ? `${stats.average}%` : '—', 'Average score', hasData ? pctColor(stats.average) : 'text-slate-400')}
-        ${statTile(hasData ? `${stats.best}%` : '—', 'Best score', hasData ? pctColor(stats.best) : 'text-slate-400')}
-        ${statTile(`${stats.setsPassed} / ${stats.setCount}`, 'Sets passed', stats.setsPassed === stats.setCount ? 'text-emerald-600' : 'text-slate-900')}
+        ${statTile(stats.taken, 'Quizzes taken', 'text-cyan-300')}
+        ${statTile(hasData ? `${stats.average}%` : '--', 'Average score', hasData ? pctColor(stats.average) : 'text-slate-600')}
+        ${statTile(hasData ? `${stats.best}%` : '--', 'Best score', hasData ? pctColor(stats.best) : 'text-slate-600')}
+        ${statTile(`${stats.setsPassed}/${stats.setCount}`, 'Sets passed', stats.setsPassed === stats.setCount ? 'text-emerald-400' : 'text-slate-100')}
       </div>
     </div>`;
 }
@@ -150,25 +175,26 @@ export function renderHome(app, sets, best, stats) {
   const setCards = sets
     .map((set) => {
       const b = best[set.id];
+      const passed = b && b.percent >= PASSING_PERCENT;
       const letter = set.id.slice(-1).toUpperCase();
       return `
       <button type="button" data-action="start-set" data-set="${set.id}"
-        class="${card} group flex flex-col p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        class="${panel} group flex flex-col p-5 text-left transition hover:-translate-y-0.5 hover:border-cyan-400/60 focus:outline-none focus-visible:border-cyan-400">
         <div class="flex items-center gap-3">
-          <span class="grid size-11 shrink-0 place-items-center rounded-xl ${ACCENTS[set.id] ?? 'bg-slate-500'} text-lg font-bold text-white">${letter}</span>
+          <span class="grid size-11 shrink-0 place-items-center rounded-md border font-mono text-lg font-extrabold ${ACCENTS[set.id] ?? 'border-slate-600 text-slate-300'}">${letter}</span>
           <div>
-            <h2 class="font-semibold text-slate-900">${esc(set.title)}</h2>
-            <p class="text-sm text-slate-500">${set.questions.length} tanong</p>
+            <h2 class="font-mono font-bold text-slate-100">${esc(set.title)}</h2>
+            <p class="font-mono text-xs text-slate-500">${set.questions.length} questions</p>
           </div>
-          <span class="ml-auto text-slate-300 transition group-hover:translate-x-1 group-hover:text-indigo-500">→</span>
+          <span class="ml-auto font-mono text-slate-600 transition group-hover:translate-x-1 group-hover:text-cyan-400">&gt;&gt;</span>
         </div>
-        <div class="mt-4 border-t border-slate-100 pt-3 text-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500">Best score</span>
-            <span class="font-semibold ${b ? (b.percent >= PASSING_PERCENT ? 'text-emerald-600' : 'text-amber-600') : 'text-slate-400'}">${b ? `${b.percent}% (${b.score}/${b.total})` : 'Wala pa'}</span>
+        <div class="mt-4 border-t border-slate-800 pt-3">
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="uppercase tracking-wider text-slate-500">Best score</span>
+            <span class="font-bold ${b ? (passed ? 'text-emerald-400' : 'text-amber-400') : 'text-slate-600'}">${b ? `${b.percent}% (${b.score}/${b.total})` : 'Not yet'}</span>
           </div>
-          <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div class="h-full rounded-full ${b && b.percent >= PASSING_PERCENT ? 'bg-emerald-500' : 'bg-amber-400'}" style="width: ${b ? b.percent : 0}%"></div>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800">
+            <div class="h-full rounded-full ${passed ? 'bg-emerald-400' : 'bg-amber-400'}" style="width: ${b ? b.percent : 0}%"></div>
           </div>
         </div>
       </button>`;
@@ -177,33 +203,33 @@ export function renderHome(app, sets, best, stats) {
 
   const challengeBest = best.challenge;
   const countBtn =
-    'rounded-xl bg-white/15 px-2 py-3 text-sm font-semibold sm:px-4 sm:text-base text-white ring-1 ring-white/30 transition hover:bg-white hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
+    'rounded-lg border border-cyan-400/40 bg-slate-950/60 px-2 py-3 font-mono text-sm font-bold text-cyan-300 transition hover:bg-cyan-400 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:px-5';
 
   mount(
     app,
-    `<section class="space-y-8">
+    `<section class="space-y-10">
       ${renderStats(stats)}
 
       <div>
-        <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">Pumili ng Set</h1>
-        <p class="mt-1 text-slate-600">TESDA Computer Systems Servicing NC II reviewer · Passing: ${PASSING_PERCENT}%</p>
-        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${setCards}</div>
+        <h1>${prompt('Choose a Set')}</h1>
+        <p class="mt-2 text-sm text-slate-400">TESDA Computer Systems Servicing NC II reviewer · Passing: <span class="font-mono text-cyan-300">${PASSING_PERCENT}%</span></p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${setCards}</div>
       </div>
 
-      <div class="rounded-2xl bg-indigo-600 p-6 text-white shadow-lg sm:p-8">
+      <div class="rounded-xl border border-cyan-400/40 bg-slate-900/90 p-6 sm:p-8">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p class="text-sm font-semibold uppercase tracking-wider text-indigo-200">Challenge Mode</p>
-            <h2 class="mt-1 text-xl font-bold sm:text-2xl">Halo-halo, lahat ng set</h2>
-            <p class="mt-1 text-indigo-100">Random na tanong mula sa ${totalQuestions} tanong ng lahat ng set.</p>
+            <p class="${label} text-cyan-400">// Challenge Mode</p>
+            <h2 class="mt-2 font-mono text-xl font-bold text-slate-100 sm:text-2xl">Mixed questions from every set</h2>
+            <p class="mt-1 text-slate-400">Random questions from all ${totalQuestions} questions across every set.</p>
           </div>
-          <p class="text-sm text-indigo-100">Best: <span class="font-semibold text-white">${challengeBest ? `${challengeBest.percent}%` : 'Wala pa'}</span></p>
+          <p class="font-mono text-xs uppercase tracking-wider text-slate-500">Best: <span class="font-bold ${challengeBest ? 'text-cyan-300' : 'text-slate-600'}">${challengeBest ? `${challengeBest.percent}%` : 'Not yet'}</span></p>
         </div>
-        <p class="mt-5 text-sm font-medium text-indigo-100">Ilang tanong?</p>
-        <div class="mt-2 grid grid-cols-3 gap-3 sm:flex">
+        <p class="mt-6 ${label} text-slate-500">How many questions?</p>
+        <div class="mt-3 grid grid-cols-3 gap-3 sm:flex">
           <button type="button" data-action="start-challenge" data-count="20" class="${countBtn}">20</button>
           <button type="button" data-action="start-challenge" data-count="50" class="${countBtn}">50</button>
-          <button type="button" data-action="start-challenge" data-count="all" class="${countBtn}">Lahat (${totalQuestions})</button>
+          <button type="button" data-action="start-challenge" data-count="all" class="${countBtn}">All (${totalQuestions})</button>
         </div>
       </div>
     </section>`
@@ -212,38 +238,49 @@ export function renderHome(app, sets, best, stats) {
 
 /* ---------- Quiz ---------- */
 
-function choiceClasses(i, question, answered, selected) {
-  const base = 'flex w-full items-start gap-3 rounded-xl border-2 p-4 text-left transition';
-  const badge = 'grid size-7 shrink-0 place-items-center rounded-lg text-sm font-bold';
+function choiceClasses(i, question, answered, selected, pending) {
+  const base = 'flex w-full items-start gap-3 rounded-lg border p-4 text-left transition';
+  const badge = 'grid size-7 shrink-0 place-items-center rounded border font-mono text-sm font-bold';
+  const tag = 'ml-auto shrink-0 self-center rounded px-2 py-0.5 font-mono text-[10px] font-extrabold tracking-wider text-slate-950';
 
+  // Selected but not submitted yet
+  if (!answered && i === pending) {
+    return {
+      btn: `${base} glow-cyan border-cyan-400 bg-cyan-400/10 font-semibold text-cyan-50 focus:outline-none`,
+      badge: `${badge} border-cyan-400 bg-cyan-400 text-slate-950`,
+    };
+  }
   if (!answered) {
     return {
-      btn: `${base} border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 focus:outline-none focus-visible:border-indigo-500`,
-      badge: `${badge} bg-slate-100 text-slate-600`,
+      btn: `${base} border-slate-700 bg-slate-900/60 text-slate-200 hover:border-cyan-400/60 hover:bg-cyan-400/5 focus:outline-none focus-visible:border-cyan-400`,
+      badge: `${badge} border-slate-600 text-slate-400`,
     };
   }
-  // Tamang sagot: laging green (kahit mali ang pinili mo)
+  // Correct answer: always green (even if you picked a wrong one)
   if (i === question.answer) {
     return {
-      btn: `${base} border-emerald-600 bg-emerald-100 font-semibold text-emerald-900 ring-2 ring-emerald-500/30`,
-      badge: `${badge} bg-emerald-600 text-white`,
+      btn: `${base} glow-green border-emerald-400 bg-emerald-400/10 font-semibold text-emerald-50`,
+      badge: `${badge} border-emerald-400 bg-emerald-400 text-slate-950`,
       icon: '✓',
-      tag: `<span class="ml-auto shrink-0 self-center rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">CORRECT</span>`,
+      tag: `<span class="${tag} bg-emerald-400">CORRECT</span>`,
     };
   }
-  // Pinili mong mali: red
+  // Your wrong pick: red
   if (i === selected) {
     return {
-      btn: `${base} border-rose-600 bg-rose-100 font-semibold text-rose-900 ring-2 ring-rose-500/30`,
-      badge: `${badge} bg-rose-600 text-white`,
+      btn: `${base} glow-red border-rose-400 bg-rose-400/10 font-semibold text-rose-50`,
+      badge: `${badge} border-rose-400 bg-rose-400 text-slate-950`,
       icon: '✗',
-      tag: `<span class="ml-auto shrink-0 self-center rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">YOUR ANSWER</span>`,
+      tag: `<span class="${tag} bg-rose-400">YOUR ANSWER</span>`,
     };
   }
-  return { btn: `${base} border-slate-200 bg-white opacity-40`, badge: `${badge} bg-slate-100 text-slate-500` };
+  return {
+    btn: `${base} border-slate-800 bg-slate-900/40 text-slate-500 opacity-60`,
+    badge: `${badge} border-slate-700 text-slate-600`,
+  };
 }
 
-export function renderQuiz(app, quiz) {
+export function renderQuiz(app, quiz, { quiet = false } = {}) {
   const question = quiz.questions[quiz.index];
   const total = quiz.questions.length;
   const answered = quiz.answers.length > quiz.index;
@@ -253,9 +290,10 @@ export function renderQuiz(app, quiz) {
 
   const choices = question.choices
     .map((text, i) => {
-      const cls = choiceClasses(i, question, answered, last?.selected);
+      const cls = choiceClasses(i, question, answered, last?.selected, quiz.pending);
       return `
-      <button type="button" data-action="answer" data-index="${i}" class="${cls.btn}" ${answered ? 'disabled' : ''}>
+      <button type="button" data-action="select" data-index="${i}" class="${cls.btn}" ${answered ? 'disabled' : ''}
+        aria-pressed="${!answered && i === quiz.pending}">
         <span class="${cls.badge}">${cls.icon ?? LETTERS[i]}</span>
         <span class="pt-0.5">${esc(text)}</span>
         ${cls.tag ?? ''}
@@ -263,48 +301,60 @@ export function renderQuiz(app, quiz) {
     })
     .join('');
 
+  const footer = 'mt-6 flex flex-col gap-4 border-t border-slate-800 pt-5 sm:flex-row sm:items-center sm:justify-between';
   const feedback = answered
-    ? `<div class="mt-6 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+    ? `<div class="${footer}">
         ${
           last.correct
-            ? `<p class="rounded-xl bg-emerald-100 px-4 py-3 font-semibold text-emerald-700">✓ Correct!</p>`
-            : `<p class="rounded-xl bg-rose-100 px-4 py-3 text-rose-700"><span class="font-semibold">✗ Wrong.</span> The correct answer is <strong class="text-emerald-700">${esc(question.choices[question.answer])}</strong></p>`
+            ? `<p class="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 font-mono font-bold text-emerald-300">✓ Correct!</p>`
+            : `<p class="rounded-lg border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-rose-200"><span class="font-mono font-bold text-rose-300">✗ Wrong.</span> The correct answer is <strong class="text-emerald-300">${esc(question.choices[question.answer])}</strong></p>`
         }
-        <button type="button" data-action="next" class="${btnPrimary} shrink-0">${isLast ? 'Tingnan ang Resulta' : 'Next →'}</button>
+        <button type="button" data-action="next" class="${btnPrimary} shrink-0">${isLast ? 'See Results' : 'Next &gt;'}</button>
       </div>`
-    : `<p class="mt-6 hidden text-sm text-slate-400 sm:block">Tip: pindutin ang 1–4 o A–D sa keyboard para sumagot.</p>`;
+    : `<div class="${footer}">
+        <p class="hidden font-mono text-xs text-slate-500 sm:block">Tip: press 1–4 or A–D to select, Enter to submit.</p>
+        <p class="text-center font-mono text-xs text-slate-400 sm:hidden">${quiz.pending === null ? 'Select an answer' : 'Tap Submit to check your answer'}</p>
+        <button type="button" data-action="submit" ${quiz.pending === null ? 'disabled' : ''}
+          class="${btnPrimary} shrink-0 disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none">Submit</button>
+      </div>`;
 
   mount(
     app,
     `<section class="mx-auto max-w-3xl">
       <div class="mb-3 flex items-center justify-between gap-3">
-        <button type="button" data-action="quit" class="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 hover:bg-slate-200 hover:text-slate-800">← Umalis</button>
-        <span class="truncate text-sm font-semibold text-slate-700">${esc(quiz.title)}</span>
-        <div class="flex shrink-0 items-center gap-2 text-sm font-semibold">
-          <span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700" title="Correct">✓ ${quiz.score}</span>
-          <span class="rounded-full bg-rose-100 px-3 py-1 text-rose-700" title="Wrong">✗ ${quiz.answers.length - quiz.score}</span>
+        <button type="button" data-action="quit" class="rounded-md px-2 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-rose-400/10 hover:text-rose-300">&lt; Quit</button>
+        <span class="truncate font-mono text-sm font-bold text-cyan-300">${esc(quiz.title)}</span>
+        <div class="flex shrink-0 items-center gap-2 font-mono text-sm font-bold">
+          <span class="rounded border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-emerald-300" title="Correct">✓ ${quiz.score}</span>
+          <span class="rounded border border-rose-400/40 bg-rose-400/10 px-2.5 py-1 text-rose-300" title="Wrong">✗ ${quiz.answers.length - quiz.score}</span>
         </div>
       </div>
 
       <div class="flex items-center gap-3">
-        <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
-          <div class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: ${progress}%"></div>
+        <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+          <div class="glow-cyan h-full rounded-full bg-cyan-400 transition-all duration-300" style="width: ${progress}%"></div>
         </div>
-        <span class="shrink-0 text-sm font-semibold tabular-nums text-slate-600">${quiz.answers.length} / ${total}</span>
+        <span class="shrink-0 font-mono text-xs font-bold tabular-nums text-slate-400">${pad(quiz.answers.length)}/${pad(total)}</span>
       </div>
-      <p class="mt-2 text-sm text-slate-500">
-        Tanong ${quiz.index + 1}${question.source ? ` · <span class="font-medium">${esc(question.source)}</span>` : ''}
-      </p>
 
-      <div class="${card} mt-4 p-5 sm:p-8">
-        <h2 class="text-lg font-semibold leading-snug text-slate-900 sm:text-xl">${esc(question.q)}</h2>
+      <div class="${panel} mt-5 p-5 sm:p-8">
+        <p class="${label} text-cyan-400/80">
+          Question ${pad(quiz.index + 1)}${question.source ? ` <span class="text-slate-500">// ${esc(question.source)}</span>` : ''}
+        </p>
+        <h2 class="mt-3 text-lg font-semibold leading-snug text-slate-100 sm:text-xl">${esc(question.q)}</h2>
         <div class="mt-6 grid gap-3 sm:grid-cols-2">${choices}</div>
         ${feedback}
       </div>
-    </section>`
+    </section>`,
+    { quiet }
   );
 
-  if (answered) app.querySelector('[data-action="next"]')?.focus();
+  if (answered) {
+    app.querySelector('[data-action="next"]')?.focus();
+  } else if (quiz.pending !== null) {
+    // Keep focus on the selected choice without moving the screen
+    app.querySelector(`[data-action="select"][data-index="${quiz.pending}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 /* ---------- Results ---------- */
@@ -315,38 +365,40 @@ export function renderResults(app, result, isNewBest) {
         ${result.wrong
           .map(
             (w, i) => `
-          <li class="rounded-xl bg-slate-50 p-4">
-            <p class="font-medium text-slate-900">${i + 1}. ${esc(w.q)}</p>
-            ${w.source ? `<p class="mt-1 text-xs font-medium uppercase tracking-wide text-slate-400">${esc(w.source)}</p>` : ''}
-            <p class="mt-2 text-sm text-rose-600">Sagot mo: ${esc(w.yourAnswer)}</p>
-            <p class="text-sm font-medium text-emerald-700">Tama: ${esc(w.correctAnswer)}</p>
+          <li class="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+            <p class="font-medium text-slate-100"><span class="font-mono text-slate-500">${pad(i + 1)}.</span> ${esc(w.q)}</p>
+            ${w.source ? `<p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">// ${esc(w.source)}</p>` : ''}
+            <p class="mt-3 text-sm text-rose-300"><span class="font-mono text-xs font-bold">✗ YOUR ANSWER:</span> ${esc(w.yourAnswer)}</p>
+            <p class="mt-1 text-sm text-emerald-300"><span class="font-mono text-xs font-bold">✓ CORRECT:</span> ${esc(w.correctAnswer)}</p>
           </li>`
           )
           .join('')}
       </ol>`
-    : `<p class="mt-3 text-emerald-600">Perfect! Wala kang mali. 🎉</p>`;
+    : `<p class="mt-3 font-mono text-emerald-400">Perfect! You got everything right. 🎉</p>`;
+
+  const color = result.passed ? 'text-emerald-400' : 'text-rose-400';
 
   mount(
     app,
     `<section class="mx-auto max-w-3xl space-y-6">
-      <div class="${card} p-6 text-center sm:p-10">
-        <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">${esc(result.title)}</p>
-        <p class="mt-3 text-5xl font-extrabold sm:text-6xl ${result.passed ? 'text-emerald-600' : 'text-rose-600'}">${result.percent}%</p>
-        <p class="mt-2 text-slate-600">${result.score} / ${result.total} tama</p>
-        <div class="mt-4 flex flex-wrap justify-center gap-2">
-          <span class="rounded-full px-3 py-1 text-sm font-semibold ${result.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-            ${result.passed ? 'PASSED' : 'Kailangan pa ng review'}
+      <div class="${panel} p-6 text-center sm:p-10">
+        <p class="${label} text-cyan-400/80">// ${esc(result.title)} complete</p>
+        <p class="text-glow mt-4 font-mono text-6xl font-extrabold sm:text-7xl ${color}">${result.percent}%</p>
+        <p class="mt-3 font-mono text-sm text-slate-400">${result.score} / ${result.total} correct</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider">
+          <span class="rounded border px-3 py-1 ${result.passed ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300' : 'border-rose-400/40 bg-rose-400/10 text-rose-300'}">
+            ${result.passed ? 'Passed' : 'Needs more review'}
           </span>
-          ${isNewBest ? `<span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-700">★ New best score!</span>` : ''}
+          ${isNewBest ? `<span class="rounded border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-amber-300">★ New best score!</span>` : ''}
         </div>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <button type="button" data-action="retry" class="${btnPrimary}">Ulitin</button>
+          <button type="button" data-action="retry" class="${btnPrimary}">Retry</button>
           <button type="button" data-action="home" class="${btnSecondary}">Home</button>
         </div>
       </div>
 
-      <div class="${card} p-5 sm:p-8">
-        <h3 class="text-lg font-semibold text-slate-900">Mga namali (${result.wrong.length})</h3>
+      <div class="${panel} p-5 sm:p-8">
+        <h3 class="${label} text-cyan-400/80">// Wrong answers (${result.wrong.length})</h3>
         ${wrongList}
       </div>
     </section>`
@@ -357,37 +409,37 @@ export function renderResults(app, result, isNewBest) {
 
 export function renderHistory(app, history) {
   const list = history.length
-    ? `<ul class="divide-y divide-slate-100">
+    ? `<ul class="divide-y divide-slate-800">
         ${history
           .map((h) => {
             const passed = h.percent >= PASSING_PERCENT;
             return `
           <li class="flex items-center justify-between gap-4 py-4">
             <div class="min-w-0">
-              <p class="truncate font-semibold text-slate-900">${esc(h.title)}</p>
-              <p class="text-sm text-slate-500">${formatDate(h.date)}</p>
+              <p class="truncate font-mono font-bold text-slate-100">${esc(h.title)}</p>
+              <p class="font-mono text-xs text-slate-500">${formatDate(h.date)}</p>
             </div>
-            <div class="flex shrink-0 items-center gap-3">
-              <span class="hidden text-sm text-slate-500 sm:inline">${h.score}/${h.total}</span>
-              <span class="rounded-full px-3 py-1 text-sm font-semibold ${passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${h.percent}%</span>
+            <div class="flex shrink-0 items-center gap-3 font-mono">
+              <span class="hidden text-xs text-slate-500 sm:inline">${h.score}/${h.total}</span>
+              <span class="rounded border px-3 py-1 text-sm font-bold ${passed ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300' : 'border-rose-400/40 bg-rose-400/10 text-rose-300'}">${h.percent}%</span>
             </div>
           </li>`;
           })
           .join('')}
       </ul>`
-    : `<p class="py-10 text-center text-slate-500">Wala pang natapos na quiz. Maglaro muna!</p>`;
+    : `<p class="py-10 text-center font-mono text-sm text-slate-500">No quizzes finished yet. Go play one!</p>`;
 
   mount(
     app,
     `<section class="mx-auto max-w-3xl">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">History</h1>
-          <p class="text-slate-600">${history.length} na quiz ang na-save</p>
+          <h1>${prompt('History')}</h1>
+          <p class="mt-1 font-mono text-xs text-slate-500">${history.length} saved ${history.length === 1 ? 'quiz' : 'quizzes'}</p>
         </div>
-        ${history.length ? `<button type="button" data-action="clear-history" class="rounded-lg px-3 py-2 text-sm font-semibold text-rose-600 ring-1 ring-rose-200 hover:bg-rose-50">Burahin lahat</button>` : ''}
+        ${history.length ? `<button type="button" data-action="clear-history" class="rounded-md border border-rose-400/40 px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-rose-300 transition hover:bg-rose-400/10">Clear all</button>` : ''}
       </div>
-      <div class="${card} px-5 sm:px-8">${list}</div>
+      <div class="${panel} px-5 sm:px-8">${list}</div>
     </section>`
   );
 }

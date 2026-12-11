@@ -1,4 +1,4 @@
-// Pag-save ng score sa localStorage tuwing matatapos ang isang quiz.
+// Saves the score to localStorage every time a quiz is finished.
 
 const KEY = 'cssQuiz.history.v1';
 const MAX_ENTRIES = 200;
@@ -18,7 +18,7 @@ export function saveResult({ id, title, score, total, percent }) {
   return entry;
 }
 
-// Pinakamataas na score bawat set (o 'challenge'), base sa percent.
+// Highest score per set (or 'challenge'), by percent.
 export function getBestScores() {
   const best = {};
   for (const entry of getHistory()) {
@@ -27,7 +27,7 @@ export function getBestScores() {
   return best;
 }
 
-// Summary para sa "Your Stats" sa Home.
+// Summary for "Your Stats" on the Home screen.
 export function getStats(setIds, passingPercent) {
   const history = getHistory();
   const best = getBestScores();

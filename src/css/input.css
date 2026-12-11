@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
-/* Saan hahanapin ng Tailwind ang mga class na ginagamit */
+/* Where Tailwind looks for the classes in use */
 @source "../../index.html";
 @source "../js";
+
+/* Monospace font for the "tech" look */
+@theme {
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
 
 @layer base {
   button {
@@ -14,7 +19,55 @@
   }
 }
 
-/* Maliit na animation tuwing lilipat ng screen */
+/* ---------- Theme: Computer Systems Servicing ---------- */
+
+/* Dark background with a faint circuit-board grid */
+.bg-circuit {
+  background-color: #020617; /* slate-950 */
+  background-image:
+    linear-gradient(rgb(148 163 184 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 0.05) 1px, transparent 1px),
+    radial-gradient(circle, rgb(34 211 238 / 0.18) 1.5px, transparent 2px);
+  background-size: 32px 32px, 32px 32px, 96px 96px;
+  background-position: -1px -1px, -1px -1px, -2px -2px;
+  background-attachment: fixed;
+}
+
+/* Logo: chip with small "pins" on the sides */
+.chip-logo {
+  position: relative;
+}
+
+.chip-logo::before,
+.chip-logo::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(to bottom, rgb(34 211 238 / 0.7) 0 2px, transparent 2px 5px);
+}
+
+.chip-logo::before { left: -5px; }
+.chip-logo::after  { right: -5px; }
+
+/* Neon glows */
+.glow-cyan  { box-shadow: 0 0 0 1px rgb(34 211 238 / 0.25), 0 0 24px -6px rgb(34 211 238 / 0.7); }
+.glow-green { box-shadow: 0 0 0 1px rgb(52 211 153 / 0.25), 0 0 24px -6px rgb(52 211 153 / 0.7); }
+.glow-red   { box-shadow: 0 0 0 1px rgb(251 113 133 / 0.25), 0 0 24px -6px rgb(251 113 133 / 0.7); }
+.text-glow  { text-shadow: 0 0 28px currentColor; }
+
+/* Blinking terminal cursor */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Small animation when switching screens */
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -41,4 +94,13 @@
 
 .modal-panel {
   animation: modal-in 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .modal-backdrop,
+  .modal-panel,
+  .cursor-blink {
+    animation: none;
+  }
 }
