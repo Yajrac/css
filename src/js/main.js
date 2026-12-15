@@ -9,7 +9,7 @@ const app = document.getElementById('app');
 const state = {
   sets: [],
   quiz: null,       // current quiz (null if none)
-  lastConfig: null, // for "Retry": { type: 'set', id } or { type: 'challenge', count }
+  lastConfig: null, // for "Retry": { type: 'set', id, random } or { type: 'challenge', count }
 };
 
 function quizInProgress() {
@@ -47,7 +47,7 @@ function startQuiz(config) {
   state.lastConfig = config;
   if (config.type === 'set') {
     const set = state.sets.find((s) => s.id === config.id);
-    state.quiz = Quiz.buildSetQuiz(set);
+    state.quiz = Quiz.buildSetQuiz(set, { random: config.random });
   } else {
     state.quiz = Quiz.buildChallengeQuiz(state.sets, config.count);
   }
@@ -92,7 +92,11 @@ const actions = {
   home: async () => (await confirmLeave()) && showHome(),
   history: async () => (await confirmLeave()) && showHistory(),
   quit: async () => (await confirmLeave()) && showHome(),
-  'start-set': (el) => startQuiz({ type: 'set', id: el.dataset.set }),
+  'start-set': async (el) => {
+    const set = state.sets.find((s) => s.id === el.dataset.set);
+    const order = await UI.orderModal(set);
+    if (order) startQuiz({ type: 'set', id: set.id, random: order === 'random' });
+  },
   'start-challenge': (el) =>
     startQuiz({ type: 'challenge', count: el.dataset.count === 'all' ? null : Number(el.dataset.count) }),
   select: (el) => select(Number(el.dataset.index)),

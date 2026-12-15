@@ -34,8 +34,11 @@ function createQuiz(id, title, questions) {
   };
 }
 
-export function buildSetQuiz(set) {
-  const questions = shuffle(set.questions).map((q) => prepareQuestion(q, null));
+// random = false keeps the questions in the order of the JSON file (same as the source docs).
+// The choices are always shuffled, because the correct one is listed first in the JSON.
+export function buildSetQuiz(set, { random = true } = {}) {
+  const ordered = random ? shuffle(set.questions) : set.questions;
+  const questions = ordered.map((q) => prepareQuestion(q, null));
   return createQuiz(set.id, set.title, questions);
 }
 

@@ -56,8 +56,9 @@ export function isModalOpen() {
   return document.querySelector('[data-modal-root]') !== null;
 }
 
-// Replacement for the browser's confirm(). Returns Promise<boolean>.
-export function confirmModal({ title, message, confirmText = 'Yes', cancelText = 'Cancel', danger = false }) {
+// Opens a modal. Resolves with the data-modal value of the clicked button,
+// or null when cancelled (Cancel, Esc or a click on the backdrop).
+function openModal(content) {
   return new Promise((resolve) => {
     const root = document.createElement('div');
     root.setAttribute('data-modal-root', '');
@@ -66,25 +67,10 @@ export function confirmModal({ title, message, confirmText = 'Yes', cancelText =
     root.setAttribute('aria-labelledby', 'modal-title');
     root.className = 'fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center';
 
-    const confirmCls = danger
-      ? 'glow-red bg-rose-400 text-slate-950 hover:bg-rose-300 focus-visible:ring-rose-300'
-      : 'glow-cyan bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300';
-    const iconCls = danger
-      ? 'border-rose-400/50 bg-rose-400/10 text-rose-300'
-      : 'border-amber-400/50 bg-amber-400/10 text-amber-300';
-    const modalBtn =
-      'flex-1 rounded-lg px-4 py-3 font-mono text-sm font-bold uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900';
-
     root.innerHTML = `
       <div data-modal="cancel" class="modal-backdrop absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
       <div class="modal-panel relative w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
-        <div class="mx-auto grid size-12 place-items-center rounded-lg border font-mono text-xl font-bold ${iconCls}">!</div>
-        <h2 id="modal-title" class="mt-4 font-mono text-lg font-bold text-slate-100">${esc(title)}</h2>
-        <p class="mt-2 text-slate-400">${esc(message)}</p>
-        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-          <button type="button" data-modal="cancel" class="${modalBtn} border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300 focus-visible:ring-cyan-400">${esc(cancelText)}</button>
-          <button type="button" data-modal="ok" class="${modalBtn} ${confirmCls}">${esc(confirmText)}</button>
-        </div>
+        ${content}
       </div>`;
 
     const previousFocus = document.activeElement;
@@ -100,7 +86,7 @@ export function confirmModal({ title, message, confirmText = 'Yes', cancelText =
     function onKey(e) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        close(false);
+        close(null);
       } else if (e.key === 'Tab') {
         // Keep focus inside the modal
         const buttons = [...root.querySelectorAll('button')];
@@ -113,7 +99,7 @@ export function confirmModal({ title, message, confirmText = 'Yes', cancelText =
 
     root.addEventListener('click', (e) => {
       const el = e.target.closest('[data-modal]');
-      if (el) close(el.dataset.modal === 'ok');
+      if (el) close(el.dataset.modal === 'cancel' ? null : el.dataset.modal);
     });
     document.addEventListener('keydown', onKey, true);
 
@@ -121,6 +107,49 @@ export function confirmModal({ title, message, confirmText = 'Yes', cancelText =
     document.body.appendChild(root);
     root.querySelector('button[data-modal="cancel"]').focus();
   });
+}
+
+const modalBtn =
+  'rounded-lg px-4 py-3 font-mono text-sm font-bold uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900';
+const modalCancel = `${modalBtn} border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300 focus-visible:ring-cyan-400`;
+
+// Replacement for the browser's confirm(). Returns Promise<boolean>.
+export async function confirmModal({ title, message, confirmText = 'Yes', cancelText = 'Cancel', danger = false }) {
+  const confirmCls = danger
+    ? 'glow-red bg-rose-400 text-slate-950 hover:bg-rose-300 focus-visible:ring-rose-300'
+    : 'glow-cyan bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300';
+  const iconCls = danger
+    ? 'border-rose-400/50 bg-rose-400/10 text-rose-300'
+    : 'border-amber-400/50 bg-amber-400/10 text-amber-300';
+
+  const result = await openModal(`
+    <div class="mx-auto grid size-12 place-items-center rounded-lg border font-mono text-xl font-bold ${iconCls}">!</div>
+    <h2 id="modal-title" class="mt-4 font-mono text-lg font-bold text-slate-100">${esc(title)}</h2>
+    <p class="mt-2 text-slate-400">${esc(message)}</p>
+    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+      <button type="button" data-modal="cancel" class="${modalCancel} flex-1">${esc(cancelText)}</button>
+      <button type="button" data-modal="ok" class="${modalBtn} flex-1 ${confirmCls}">${esc(confirmText)}</button>
+    </div>`);
+  return result === 'ok';
+}
+
+// Asks for the question order before a set starts. Resolves 'random', 'ordered' or null.
+export function orderModal(set) {
+  const option = (value, name, description) => `
+    <button type="button" data-modal="${value}"
+      class="w-full rounded-lg border border-slate-700 bg-slate-900 p-4 text-left transition hover:border-cyan-400 hover:bg-cyan-400/10 focus:outline-none focus-visible:border-cyan-400">
+      <span class="block font-mono font-bold text-cyan-300">${name}</span>
+      <span class="mt-1 block text-sm text-slate-400">${description}</span>
+    </button>`;
+
+  return openModal(`
+    <h2 id="modal-title" class="font-mono text-lg font-bold text-slate-100">${esc(set.title)}</h2>
+    <p class="mt-2 text-slate-400">How do you want the questions?</p>
+    <div class="mt-5 space-y-3">
+      ${option('random', 'Random', 'Questions are shuffled every time.')}
+      ${option('ordered', 'In order', `Questions 1 to ${set.questions.length}, same order as the reviewer.`)}
+    </div>
+    <button type="button" data-modal="cancel" class="${modalCancel} mt-5 w-full">Cancel</button>`);
 }
 
 /* ---------- Loading / Error ---------- */
