@@ -48,3 +48,10 @@ Puwede ring magdagdag ng kulay para dito sa `ACCENTS` sa `src/js/ui.js`.
 
 Bawat natapos na quiz ay sine-save sa `localStorage` (key: `cssQuiz.history.v1`).
 Hanggang 200 entries. Ang best score bawat set ay kinukuha mula sa history na ito.
+
+## Offline mode
+
+- `src/js/offline.js`: nagda-download at nag-a-update ng naka-save na kopya.
+- `sw.js`: nagbubukas ng naka-save na kopya kapag walang internet.
+- Kapag may bagong JS, image o font, idagdag ito sa `FILES` sa `src/js/offline.js`. Awtomatiko nang kasama ang mga bagong set sa `SET_IDS`.
+- Gumagana lang sa HTTPS (Vercel) o sa localhost (Live Server).

@@ -4,7 +4,14 @@
 @source "../../index.html";
 @source "../js";
 
-/* Monospace font for the "tech" look */
+/* Monospace font for the "tech" look (stored in the project so it works offline) */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
 @theme {
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }

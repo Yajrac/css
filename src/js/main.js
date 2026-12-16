@@ -3,6 +3,7 @@ import { loadSets } from './data.js';
 import * as Quiz from './quiz.js';
 import * as Storage from './storage.js';
 import * as UI from './ui.js';
+import * as Offline from './offline.js';
 
 const app = document.getElementById('app');
 
@@ -36,6 +37,7 @@ function showHome() {
     Quiz.PASSING_PERCENT
   );
   UI.renderHome(app, state.sets, Storage.getBestScores(), stats);
+  UI.renderOfflinePanel(Offline.getStatus());
 }
 
 function showHistory() {
@@ -103,6 +105,16 @@ const actions = {
   submit,
   next,
   retry: () => state.lastConfig && startQuiz(state.lastConfig),
+  'offline-download': () => Offline.download(),
+  'offline-remove': async () => {
+    const ok = await UI.confirmModal({
+      title: 'Remove offline copy?',
+      message: 'You will need internet to open the game. Your scores will stay.',
+      confirmText: 'Remove',
+      danger: true,
+    });
+    if (ok) Offline.remove();
+  },
   'clear-history': async () => {
     const ok = await UI.confirmModal({
       title: 'Clear all history?',
@@ -144,6 +156,15 @@ window.addEventListener('beforeunload', (e) => {
   if (quizInProgress()) e.preventDefault();
 });
 
+/* ---------- Offline mode ---------- */
+
+function updateOfflineBadge() {
+  document.getElementById('offline-badge').hidden = navigator.onLine;
+}
+
+window.addEventListener('online', updateOfflineBadge);
+window.addEventListener('offline', updateOfflineBadge);
+
 /* ---------- Start ---------- */
 
 async function init() {
@@ -156,4 +177,6 @@ async function init() {
   }
 }
 
+updateOfflineBadge();
 init();
+Offline.init(UI.renderOfflinePanel);

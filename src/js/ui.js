@@ -247,7 +247,7 @@ export function renderHome(app, sets, best, stats) {
       <div class="rounded-xl border border-cyan-400/40 bg-slate-900/90 p-6 sm:p-8">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p class="${label} text-cyan-400">// Challenge Mode</p>
+            <p class="${label} text-cyan-400">Challenge Mode</p>
             <h2 class="mt-2 font-mono text-xl font-bold text-slate-100 sm:text-2xl">Mixed questions from every set</h2>
             <p class="mt-1 text-slate-400">Random questions from all ${totalQuestions} questions across every set.</p>
           </div>
@@ -260,8 +260,46 @@ export function renderHome(app, sets, best, stats) {
           <button type="button" data-action="start-challenge" data-count="all" class="${countBtn}">All (${totalQuestions})</button>
         </div>
       </div>
+
+      <div id="offline-panel" aria-live="polite"></div>
     </section>`
   );
+}
+
+// Updates only the offline panel on Home. Does nothing on the other screens.
+export function renderOfflinePanel({ name, done, total }) {
+  const root = document.getElementById('offline-panel');
+  if (!root) return;
+
+  const button = (action, text, cls) =>
+    `<button type="button" data-action="${action}" class="${cls} shrink-0">${text}</button>`;
+  const views = {
+    idle: ['Play without internet', 'Save the game and all questions on this device.', button('offline-download', 'Download for offline', btnSecondary)],
+    downloading: ['Downloading...', `${done} of ${total} files`, ''],
+    ready: ['✓ Ready offline', 'Open this same link even without internet.', button('offline-remove', 'Remove', btnSecondary)],
+    error: ['Download failed', 'Check your internet connection and try again.', button('offline-download', 'Try again', btnPrimary)],
+    unsupported: ['Offline mode not available', 'Open this link in Chrome or Safari, not inside another app.', ''],
+  };
+  const [title, message, action] = views[name];
+  const color = { ready: 'text-emerald-400', error: 'text-rose-400' }[name] ?? 'text-slate-100';
+
+  root.innerHTML = `
+    <div class="${panel} p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-mono font-bold ${color}">${title}</h2>
+          <p class="mt-1 text-sm text-slate-400">${message}</p>
+        </div>
+        ${action}
+      </div>
+      ${
+        name === 'downloading'
+          ? `<div class="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-800">
+              <div class="h-full rounded-full bg-cyan-400" style="width: ${Math.round((done / total) * 100)}%"></div>
+            </div>`
+          : ''
+      }
+    </div>`;
 }
 
 /* ---------- Quiz ---------- */
@@ -367,7 +405,7 @@ export function renderQuiz(app, quiz, { quiet = false } = {}) {
 
       <div class="${panel} mt-5 p-5 sm:p-8">
         <p class="${label} text-cyan-400/80">
-          Question ${pad(quiz.index + 1)}${question.source ? ` <span class="text-slate-500">// ${esc(question.source)}</span>` : ''}
+          Question ${pad(quiz.index + 1)}${question.source ? ` <span class="text-slate-500">· ${esc(question.source)}</span>` : ''}
         </p>
         <h2 class="mt-3 text-lg font-semibold leading-snug text-slate-100 sm:text-xl">${esc(question.q)}</h2>
         <div class="mt-6 grid gap-3 sm:grid-cols-2">${choices}</div>
@@ -395,7 +433,7 @@ export function renderResults(app, result, isNewBest) {
             (w, i) => `
           <li class="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
             <p class="font-medium text-slate-100"><span class="font-mono text-slate-500">${pad(i + 1)}.</span> ${esc(w.q)}</p>
-            ${w.source ? `<p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">// ${esc(w.source)}</p>` : ''}
+            ${w.source ? `<p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">${esc(w.source)}</p>` : ''}
             <p class="mt-3 text-sm text-rose-300"><span class="font-mono text-xs font-bold">✗ YOUR ANSWER:</span> ${esc(w.yourAnswer)}</p>
             <p class="mt-1 text-sm text-emerald-300"><span class="font-mono text-xs font-bold">✓ CORRECT:</span> ${esc(w.correctAnswer)}</p>
           </li>`
@@ -410,7 +448,7 @@ export function renderResults(app, result, isNewBest) {
     app,
     `<section class="mx-auto max-w-3xl space-y-6">
       <div class="${panel} p-6 text-center sm:p-10">
-        <p class="${label} text-cyan-400/80">// ${esc(result.title)} complete</p>
+        <p class="${label} text-cyan-400/80">${esc(result.title)} complete</p>
         <p class="text-glow mt-4 font-mono text-6xl font-extrabold sm:text-7xl ${color}">${result.percent}%</p>
         <p class="mt-3 font-mono text-sm text-slate-400">${result.score} / ${result.total} correct</p>
         <div class="mt-5 flex flex-wrap justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider">
@@ -426,7 +464,7 @@ export function renderResults(app, result, isNewBest) {
       </div>
 
       <div class="${panel} p-5 sm:p-8">
-        <h3 class="${label} text-cyan-400/80">// Wrong answers (${result.wrong.length})</h3>
+        <h3 class="${label} text-cyan-400/80">Wrong answers (${result.wrong.length})</h3>
         ${wrongList}
       </div>
     </section>`

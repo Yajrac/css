@@ -10,7 +10,7 @@ export async function loadSets() {
         res = await fetch(`data/${id}.json`);
       } catch {
         throw new Error(
-          'Could not load the questions. Open index.html with Live Server (not by double-clicking).'
+          'Could not load the questions. Check your internet connection, then reload the page.'
         );
       }
       if (!res.ok) throw new Error(`Could not load data/${id}.json (${res.status}).`);
