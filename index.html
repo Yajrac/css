@@ -14,17 +14,17 @@
 </head>
 <body class="bg-circuit min-h-screen text-slate-200 antialiased">
 
-  <header class="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+  <header class="sticky top-0 z-10 border-b border-slate-800 bg-slate-950-a80 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
       <button type="button" data-action="home" class="flex items-center gap-2.5 font-mono font-bold text-slate-100">
         <!-- Microchip logo -->
-        <span class="chip-logo grid size-9 place-items-center rounded-md border border-cyan-400/60 bg-cyan-400/10 text-[10px] font-extrabold tracking-wider text-cyan-300">CSS</span>
+        <span class="chip-logo grid size-9 place-items-center rounded-md border border-cyan-400-a60 bg-cyan-400-a10 text-[10px] font-extrabold tracking-wider text-cyan-300">CSS</span>
         <span class="text-base sm:text-lg">Quiz</span>
-        <span id="offline-badge" hidden class="rounded border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300">Offline</span>
+        <span id="offline-badge" hidden class="rounded border border-amber-400-a40 bg-amber-400-a10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300">Offline</span>
       </button>
       <nav class="flex gap-1 sm:gap-2">
-        <button type="button" data-action="home" class="rounded-md px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-cyan-400/10 hover:text-cyan-300 sm:text-sm">Home</button>
-        <button type="button" data-action="history" class="rounded-md px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-cyan-400/10 hover:text-cyan-300 sm:text-sm">History</button>
+        <button type="button" data-action="home" class="rounded-md px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-cyan-400-a10 hover:text-cyan-300 sm:text-sm">Home</button>
+        <button type="button" data-action="history" class="rounded-md px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-cyan-400-a10 hover:text-cyan-300 sm:text-sm">History</button>
       </nav>
     </div>
   </header>
@@ -35,7 +35,7 @@
   <script>
     if (location.protocol === 'file:') {
       document.getElementById('app').innerHTML =
-        '<div class="mx-auto max-w-xl rounded-xl border border-rose-400/40 bg-slate-900/80 p-6 text-center sm:p-8">' +
+        '<div class="mx-auto max-w-xl rounded-xl border border-rose-400-a40 bg-slate-900-a80 p-6 text-center sm:p-8">' +
         '<p class="font-mono text-lg font-bold text-rose-400">ERR: cannot open file directly</p>' +
         '<p class="mt-2 text-slate-400">Open it with <b class="text-slate-200">Live Server</b> in VS Code ' +
         '(right-click index.html, then choose "Open with Live Server"), or deploy it to Vercel.</p></div>';

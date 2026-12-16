@@ -5,21 +5,21 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 
 // Color of each set's chip (full class names so Tailwind can find them)
 const ACCENTS = {
-  'set-a': 'border-sky-400/50 bg-sky-400/10 text-sky-300',
-  'set-b': 'border-emerald-400/50 bg-emerald-400/10 text-emerald-300',
-  'set-c': 'border-amber-400/50 bg-amber-400/10 text-amber-300',
-  'set-d': 'border-rose-400/50 bg-rose-400/10 text-rose-300',
-  'set-e': 'border-violet-400/50 bg-violet-400/10 text-violet-300',
+  'set-a': 'border-sky-400-a50 bg-sky-400-a10 text-sky-300',
+  'set-b': 'border-emerald-400-a50 bg-emerald-400-a10 text-emerald-300',
+  'set-c': 'border-amber-400-a50 bg-amber-400-a10 text-amber-300',
+  'set-d': 'border-rose-400-a50 bg-rose-400-a10 text-rose-300',
+  'set-e': 'border-violet-400-a50 bg-violet-400-a10 text-violet-300',
 };
 
 /* ---------- Shared styles ---------- */
 
-const panel = 'rounded-xl border border-slate-800 bg-slate-900/80 backdrop-blur-sm';
+const panel = 'rounded-xl border border-slate-800 bg-slate-900-a80 backdrop-blur-sm';
 const label = 'font-mono text-xs font-semibold uppercase tracking-[0.2em]';
 const btnBase =
   'inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 font-mono text-sm font-bold uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:w-auto';
 const btnPrimary = `${btnBase} glow-cyan bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300`;
-const btnSecondary = `${btnBase} border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300 focus-visible:ring-cyan-400`;
+const btnSecondary = `${btnBase} border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400-a60 hover:text-cyan-300 focus-visible:ring-cyan-400`;
 
 function esc(text) {
   return String(text)
@@ -68,7 +68,7 @@ function openModal(content) {
     root.className = 'fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center';
 
     root.innerHTML = `
-      <div data-modal="cancel" class="modal-backdrop absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
+      <div data-modal="cancel" class="modal-backdrop absolute inset-0 bg-slate-950-a75 backdrop-blur-sm"></div>
       <div class="modal-panel relative w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
         ${content}
       </div>`;
@@ -111,7 +111,7 @@ function openModal(content) {
 
 const modalBtn =
   'rounded-lg px-4 py-3 font-mono text-sm font-bold uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900';
-const modalCancel = `${modalBtn} border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300 focus-visible:ring-cyan-400`;
+const modalCancel = `${modalBtn} border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-400-a60 hover:text-cyan-300 focus-visible:ring-cyan-400`;
 
 // Replacement for the browser's confirm(). Returns Promise<boolean>.
 export async function confirmModal({ title, message, confirmText = 'Yes', cancelText = 'Cancel', danger = false }) {
@@ -119,8 +119,8 @@ export async function confirmModal({ title, message, confirmText = 'Yes', cancel
     ? 'glow-red bg-rose-400 text-slate-950 hover:bg-rose-300 focus-visible:ring-rose-300'
     : 'glow-cyan bg-cyan-400 text-slate-950 hover:bg-cyan-300 focus-visible:ring-cyan-300';
   const iconCls = danger
-    ? 'border-rose-400/50 bg-rose-400/10 text-rose-300'
-    : 'border-amber-400/50 bg-amber-400/10 text-amber-300';
+    ? 'border-rose-400-a50 bg-rose-400-a10 text-rose-300'
+    : 'border-amber-400-a50 bg-amber-400-a10 text-amber-300';
 
   const result = await openModal(`
     <div class="mx-auto grid size-12 place-items-center rounded-lg border font-mono text-xl font-bold ${iconCls}">!</div>
@@ -137,7 +137,7 @@ export async function confirmModal({ title, message, confirmText = 'Yes', cancel
 export function orderModal(set) {
   const option = (value, name, description) => `
     <button type="button" data-modal="${value}"
-      class="w-full rounded-lg border border-slate-700 bg-slate-900 p-4 text-left transition hover:border-cyan-400 hover:bg-cyan-400/10 focus:outline-none focus-visible:border-cyan-400">
+      class="w-full rounded-lg border border-slate-700 bg-slate-900 p-4 text-left transition hover:border-cyan-400 hover:bg-cyan-400-a10 focus:outline-none focus-visible:border-cyan-400">
       <span class="block font-mono font-bold text-cyan-300">${name}</span>
       <span class="mt-1 block text-sm text-slate-400">${description}</span>
     </button>`;
@@ -166,7 +166,7 @@ export function renderLoading(app) {
 export function renderError(app, message) {
   mount(
     app,
-    `<div class="mx-auto max-w-xl rounded-xl border border-rose-400/40 bg-slate-900/80 p-6 text-center sm:p-8">
+    `<div class="mx-auto max-w-xl rounded-xl border border-rose-400-a40 bg-slate-900-a80 p-6 text-center sm:p-8">
       <p class="font-mono text-lg font-bold text-rose-400">ERR: something went wrong</p>
       <p class="mt-2 text-slate-400">${esc(message)}</p>
     </div>`
@@ -207,7 +207,7 @@ export function renderHome(app, sets, best, stats) {
       const letter = set.id.slice(-1).toUpperCase();
       return `
       <button type="button" data-action="start-set" data-set="${set.id}"
-        class="${panel} group flex flex-col p-5 text-left transition hover:-translate-y-0.5 hover:border-cyan-400/60 focus:outline-none focus-visible:border-cyan-400">
+        class="${panel} group flex w-full flex-col items-stretch p-5 text-left transition hover:-translate-y-0.5 hover:border-cyan-400-a60 focus:outline-none focus-visible:border-cyan-400">
         <div class="flex items-center gap-3">
           <span class="grid size-11 shrink-0 place-items-center rounded-md border font-mono text-lg font-extrabold ${ACCENTS[set.id] ?? 'border-slate-600 text-slate-300'}">${letter}</span>
           <div>
@@ -231,7 +231,7 @@ export function renderHome(app, sets, best, stats) {
 
   const challengeBest = best.challenge;
   const countBtn =
-    'rounded-lg border border-cyan-400/40 bg-slate-950/60 px-2 py-3 font-mono text-sm font-bold text-cyan-300 transition hover:bg-cyan-400 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:px-5';
+    'rounded-lg border border-cyan-400-a40 bg-slate-950-a60 px-2 py-3 font-mono text-sm font-bold text-cyan-300 transition hover:bg-cyan-400 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:px-5';
 
   mount(
     app,
@@ -244,7 +244,7 @@ export function renderHome(app, sets, best, stats) {
         <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${setCards}</div>
       </div>
 
-      <div class="rounded-xl border border-cyan-400/40 bg-slate-900/90 p-6 sm:p-8">
+      <div class="rounded-xl border border-cyan-400-a40 bg-slate-900-a90 p-6 sm:p-8">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p class="${label} text-cyan-400">Challenge Mode</p>
@@ -312,20 +312,20 @@ function choiceClasses(i, question, answered, selected, pending) {
   // Selected but not submitted yet
   if (!answered && i === pending) {
     return {
-      btn: `${base} glow-cyan border-cyan-400 bg-cyan-400/10 font-semibold text-cyan-50 focus:outline-none`,
+      btn: `${base} glow-cyan border-cyan-400 bg-cyan-400-a10 font-semibold text-cyan-50 focus:outline-none`,
       badge: `${badge} border-cyan-400 bg-cyan-400 text-slate-950`,
     };
   }
   if (!answered) {
     return {
-      btn: `${base} border-slate-700 bg-slate-900/60 text-slate-200 hover:border-cyan-400/60 hover:bg-cyan-400/5 focus:outline-none focus-visible:border-cyan-400`,
+      btn: `${base} border-slate-700 bg-slate-900-a60 text-slate-200 hover:border-cyan-400-a60 hover:bg-cyan-400-a5 focus:outline-none focus-visible:border-cyan-400`,
       badge: `${badge} border-slate-600 text-slate-400`,
     };
   }
   // Correct answer: always green (even if you picked a wrong one)
   if (i === question.answer) {
     return {
-      btn: `${base} glow-green border-emerald-400 bg-emerald-400/10 font-semibold text-emerald-50`,
+      btn: `${base} glow-green border-emerald-400 bg-emerald-400-a10 font-semibold text-emerald-50`,
       badge: `${badge} border-emerald-400 bg-emerald-400 text-slate-950`,
       icon: '✓',
       tag: `<span class="${tag} bg-emerald-400">CORRECT</span>`,
@@ -334,14 +334,14 @@ function choiceClasses(i, question, answered, selected, pending) {
   // Your wrong pick: red
   if (i === selected) {
     return {
-      btn: `${base} glow-red border-rose-400 bg-rose-400/10 font-semibold text-rose-50`,
+      btn: `${base} glow-red border-rose-400 bg-rose-400-a10 font-semibold text-rose-50`,
       badge: `${badge} border-rose-400 bg-rose-400 text-slate-950`,
       icon: '✗',
       tag: `<span class="${tag} bg-rose-400">YOUR ANSWER</span>`,
     };
   }
   return {
-    btn: `${base} border-slate-800 bg-slate-900/40 text-slate-500 opacity-60`,
+    btn: `${base} border-slate-800 bg-slate-900-a40 text-slate-500 opacity-60`,
     badge: `${badge} border-slate-700 text-slate-600`,
   };
 }
@@ -372,8 +372,8 @@ export function renderQuiz(app, quiz, { quiet = false } = {}) {
     ? `<div class="${footer}">
         ${
           last.correct
-            ? `<p class="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 font-mono font-bold text-emerald-300">✓ Correct!</p>`
-            : `<p class="rounded-lg border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-rose-200"><span class="font-mono font-bold text-rose-300">✗ Wrong.</span> The correct answer is <strong class="text-emerald-300">${esc(question.choices[question.answer])}</strong></p>`
+            ? `<p class="rounded-lg border border-emerald-400-a40 bg-emerald-400-a10 px-4 py-3 font-mono font-bold text-emerald-300">✓ Correct!</p>`
+            : `<p class="rounded-lg border border-rose-400-a40 bg-rose-400-a10 px-4 py-3 text-rose-200"><span class="font-mono font-bold text-rose-300">✗ Wrong.</span> The correct answer is <strong class="text-emerald-300">${esc(question.choices[question.answer])}</strong></p>`
         }
         <button type="button" data-action="next" class="${btnPrimary} shrink-0">${isLast ? 'See Results' : 'Next &gt;'}</button>
       </div>`
@@ -388,11 +388,11 @@ export function renderQuiz(app, quiz, { quiet = false } = {}) {
     app,
     `<section class="mx-auto max-w-3xl">
       <div class="mb-3 flex items-center justify-between gap-3">
-        <button type="button" data-action="quit" class="rounded-md px-2 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-rose-400/10 hover:text-rose-300">&lt; Quit</button>
+        <button type="button" data-action="quit" class="rounded-md px-2 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 transition hover:bg-rose-400-a10 hover:text-rose-300">&lt; Quit</button>
         <span class="truncate font-mono text-sm font-bold text-cyan-300">${esc(quiz.title)}</span>
         <div class="flex shrink-0 items-center gap-2 font-mono text-sm font-bold">
-          <span class="rounded border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-emerald-300" title="Correct">✓ ${quiz.score}</span>
-          <span class="rounded border border-rose-400/40 bg-rose-400/10 px-2.5 py-1 text-rose-300" title="Wrong">✗ ${quiz.answers.length - quiz.score}</span>
+          <span class="rounded border border-emerald-400-a40 bg-emerald-400-a10 px-2.5 py-1 text-emerald-300" title="Correct">✓ ${quiz.score}</span>
+          <span class="rounded border border-rose-400-a40 bg-rose-400-a10 px-2.5 py-1 text-rose-300" title="Wrong">✗ ${quiz.answers.length - quiz.score}</span>
         </div>
       </div>
 
@@ -404,7 +404,7 @@ export function renderQuiz(app, quiz, { quiet = false } = {}) {
       </div>
 
       <div class="${panel} mt-5 p-5 sm:p-8">
-        <p class="${label} text-cyan-400/80">
+        <p class="${label} text-cyan-400-a80">
           Question ${pad(quiz.index + 1)}${question.source ? ` <span class="text-slate-500">· ${esc(question.source)}</span>` : ''}
         </p>
         <h2 class="mt-3 text-lg font-semibold leading-snug text-slate-100 sm:text-xl">${esc(question.q)}</h2>
@@ -431,7 +431,7 @@ export function renderResults(app, result, isNewBest) {
         ${result.wrong
           .map(
             (w, i) => `
-          <li class="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+          <li class="rounded-lg border border-slate-800 bg-slate-950-a50 p-4">
             <p class="font-medium text-slate-100"><span class="font-mono text-slate-500">${pad(i + 1)}.</span> ${esc(w.q)}</p>
             ${w.source ? `<p class="mt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">${esc(w.source)}</p>` : ''}
             <p class="mt-3 text-sm text-rose-300"><span class="font-mono text-xs font-bold">✗ YOUR ANSWER:</span> ${esc(w.yourAnswer)}</p>
@@ -448,14 +448,14 @@ export function renderResults(app, result, isNewBest) {
     app,
     `<section class="mx-auto max-w-3xl space-y-6">
       <div class="${panel} p-6 text-center sm:p-10">
-        <p class="${label} text-cyan-400/80">${esc(result.title)} complete</p>
+        <p class="${label} text-cyan-400-a80">${esc(result.title)} complete</p>
         <p class="text-glow mt-4 font-mono text-6xl font-extrabold sm:text-7xl ${color}">${result.percent}%</p>
         <p class="mt-3 font-mono text-sm text-slate-400">${result.score} / ${result.total} correct</p>
         <div class="mt-5 flex flex-wrap justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider">
-          <span class="rounded border px-3 py-1 ${result.passed ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300' : 'border-rose-400/40 bg-rose-400/10 text-rose-300'}">
+          <span class="rounded border px-3 py-1 ${result.passed ? 'border-emerald-400-a40 bg-emerald-400-a10 text-emerald-300' : 'border-rose-400-a40 bg-rose-400-a10 text-rose-300'}">
             ${result.passed ? 'Passed' : 'Needs more review'}
           </span>
-          ${isNewBest ? `<span class="rounded border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-amber-300">★ New best score!</span>` : ''}
+          ${isNewBest ? `<span class="rounded border border-amber-400-a40 bg-amber-400-a10 px-3 py-1 text-amber-300">★ New best score!</span>` : ''}
         </div>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button type="button" data-action="retry" class="${btnPrimary}">Retry</button>
@@ -464,7 +464,7 @@ export function renderResults(app, result, isNewBest) {
       </div>
 
       <div class="${panel} p-5 sm:p-8">
-        <h3 class="${label} text-cyan-400/80">Wrong answers (${result.wrong.length})</h3>
+        <h3 class="${label} text-cyan-400-a80">Wrong answers (${result.wrong.length})</h3>
         ${wrongList}
       </div>
     </section>`
@@ -487,7 +487,7 @@ export function renderHistory(app, history) {
             </div>
             <div class="flex shrink-0 items-center gap-3 font-mono">
               <span class="hidden text-xs text-slate-500 sm:inline">${h.score}/${h.total}</span>
-              <span class="rounded border px-3 py-1 text-sm font-bold ${passed ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300' : 'border-rose-400/40 bg-rose-400/10 text-rose-300'}">${h.percent}%</span>
+              <span class="rounded border px-3 py-1 text-sm font-bold ${passed ? 'border-emerald-400-a40 bg-emerald-400-a10 text-emerald-300' : 'border-rose-400-a40 bg-rose-400-a10 text-rose-300'}">${h.percent}%</span>
             </div>
           </li>`;
           })
@@ -503,7 +503,7 @@ export function renderHistory(app, history) {
           <h1>${prompt('History')}</h1>
           <p class="mt-1 font-mono text-xs text-slate-500">${history.length} saved ${history.length === 1 ? 'quiz' : 'quizzes'}</p>
         </div>
-        ${history.length ? `<button type="button" data-action="clear-history" class="rounded-md border border-rose-400/40 px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-rose-300 transition hover:bg-rose-400/10">Clear all</button>` : ''}
+        ${history.length ? `<button type="button" data-action="clear-history" class="rounded-md border border-rose-400-a40 px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-rose-300 transition hover:bg-rose-400-a10">Clear all</button>` : ''}
       </div>
       <div class="${panel} px-5 sm:px-8">${list}</div>
     </section>`
